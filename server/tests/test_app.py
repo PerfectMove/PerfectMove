@@ -91,6 +91,11 @@ def test_coaching_rejects_free_text(web_dir, change):
     assert r.status_code == 422
 
 
+@pytest.mark.parametrize("client, enabled", [(None, False), (claude(), True)])
+def test_config_tells_whether_coaching_is_on(web_dir, client, enabled):
+    assert TestClient(create_app(client, web_dir)).get("/api/config").json() == {"coaching": enabled}
+
+
 def test_website(web_dir):
     c = TestClient(create_app(None, web_dir))
     assert c.get("/").text == "home"

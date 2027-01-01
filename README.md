@@ -7,7 +7,7 @@ Polish and English. The first exercise is the **deadlift**.
 
 - **Catalogue.** `web/src/content/` holds the steps. Drawings are generated from joint angles (`web/src/components/Figure.tsx`).
 - **Video analysis runs in the browser.** MediaPipe Pose finds the body in 15 frames per second, and `web/src/analysis/deadlift.ts` applies the rules. The video does not leave the device.
-- **AI comment (optional).** The browser sends only the measurements to `POST /api/coaching`, and Claude explains them. Without `ANTHROPIC_API_KEY` the site works and hides the comment.
+- **AI comment (optional).** The browser sends only the measurements to `POST /api/coaching`, and Claude explains them. Without `ANTHROPIC_API_KEY` no comment is requested or shown, and the rest of the site works the same.
 
 | Deadlift check | Passes when |
 |---|---|

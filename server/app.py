@@ -22,6 +22,10 @@ def create_app(client: anthropic.AsyncAnthropic | None, web_dir: Path) -> FastAP
     def health():
         return {"ok": True}
 
+    @app.get("/api/config")
+    def config():
+        return {"coaching": client is not None}
+
     @app.post("/api/coaching")
     async def coaching(request: CoachingIn):
         if client is None:

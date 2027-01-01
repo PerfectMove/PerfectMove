@@ -19,6 +19,18 @@ const STATUS_COLOR: Record<Status, string> = {
   skipped: "text-muted",
 };
 
+/** False until the server confirms that it has an API key, so nothing is sent or shown without one. */
+function useCoachingEnabled() {
+  const [enabled, setEnabled] = useState(false);
+  useEffect(() => {
+    fetch("/api/config")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((config) => setEnabled(config?.coaching === true))
+      .catch(() => {});
+  }, []);
+  return enabled;
+}
+
 /** Optional AI comment. Only the measurements are sent, never the video. */
 function CoachComment({ report }: { report: Report }) {
   const { lang, t } = useLang();
@@ -57,7 +69,7 @@ function CoachComment({ report }: { report: Report }) {
   );
 }
 
-function Results({ report, seek }: { report: Report; seek: (time: number) => void }) {
+function Results({ report, seek, coaching }: { report: Report; seek: (time: number) => void; coaching: boolean }) {
   const { t } = useLang();
   return (
     <div>
@@ -97,7 +109,7 @@ function Results({ report, seek }: { report: Report; seek: (time: number) => voi
         ))}
       </ul>
       <p className="mt-6 max-w-prose text-sm text-muted">{t(ui.limits)}</p>
-      <CoachComment report={report} />
+      {coaching && <CoachComment report={report} />}
     </div>
   );
 }
@@ -107,6 +119,7 @@ export default function AnalyzePage() {
   const { t } = useLang();
   const [url, setUrl] = useState<string | null>(null);
   const [state, setState] = useState<State>({ kind: "idle" });
+  const coaching = useCoachingEnabled();
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -158,7 +171,7 @@ export default function AnalyzePage() {
               }}
             />
           </label>
-          <p className="mt-3 text-sm text-muted">{t(ui.privacy)}</p>
+          <p className="mt-3 text-sm text-muted">{t(ui.privacy)} {coaching && t(ui.privacyCoach)}</p>
         </div>
 
         <div aria-live="polite">
@@ -174,7 +187,7 @@ export default function AnalyzePage() {
           )}
           {state.kind === "error" && <p role="alert" className="mb-6 font-semibold text-bad">{t(state.message)}</p>}
           {state.kind === "done" ? (
-            <Results report={state.report} seek={seek} />
+            <Results report={state.report} seek={seek} coaching={coaching} />
           ) : (
             state.kind !== "running" && (
               <>

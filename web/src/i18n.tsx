@@ -21,8 +21,12 @@ export const ui = {
   chooseVideo: { pl: "Wybierz nagranie", en: "Choose a recording" },
   chooseAnother: { pl: "Wybierz inne nagranie", en: "Choose another recording" },
   privacy: {
-    pl: "Nagranie jest analizowane na Twoim urządzeniu i nigdzie go nie wysyłamy. Do komentarza AI trafiają tylko wyniki pomiarów.",
-    en: "Your recording is analyzed on your device and is not sent anywhere. Only the measurements are used for the AI comment.",
+    pl: "Nagranie jest analizowane na Twoim urządzeniu i nigdzie go nie wysyłamy.",
+    en: "Your recording is analyzed on your device and is not sent anywhere.",
+  },
+  privacyCoach: {
+    pl: "Do komentarza AI trafiają tylko wyniki pomiarów.",
+    en: "Only the measurements are used for the AI comment.",
   },
   loadingModel: { pl: "Przygotowuję analizę…", en: "Getting ready…" },
   analyzing: { pl: "Analizuję nagranie", en: "Analyzing the recording" },
