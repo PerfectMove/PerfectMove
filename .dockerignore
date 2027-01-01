@@ -1,0 +1,8 @@
+.git
+backend
+**/node_modules
+**/dist
+**/.venv
+**/__pycache__
+web/public/mediapipe
+**/.env

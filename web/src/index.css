@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f7f8f6;
+  --color-ink: #17201c;
+  --color-muted: #55615b;
+  --color-line: #cfd6d1;
+  --color-body: #6d7a74;
+  --color-arm: #46524c;
+  --color-plate: #1f5fc4;
+  --color-good: #1d7a46;
+  --color-warn: #9a5b00;
+  --color-bad: #b3261e;
+  --font-sans: "Avenir Next", Avenir, "Segoe UI", "Helvetica Neue", sans-serif;
+}
+
+body {
+  @apply bg-paper text-ink antialiased;
+}
+
+@layer components {
+  .button,
+  .button-quiet {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md px-5 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plate disabled:cursor-default disabled:opacity-35;
+  }
+  .button {
+    @apply bg-plate text-white hover:bg-plate/90;
+  }
+  .button-quiet {
+    @apply border border-line hover:bg-line/30;
+  }
+}

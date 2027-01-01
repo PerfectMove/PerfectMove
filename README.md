@@ -1,65 +1,42 @@
 # PerfectMove
 
-Record an exercise, get a report of what you did right and what to fix.
-
-The first version handles the **bodyweight squat** (filmed from the side or the front).
+Website with step-by-step exercise guides and technique checks from a recorded set.
+Polish and English. The first exercise is the **deadlift**.
 
 ## How it works
 
-1. The mobile app (Expo / React Native) records or picks a video and uploads it.
-2. The backend (FastAPI) runs **MediaPipe Pose** on the frames to get body keypoints.
-3. A **rule engine** (NumPy) finds each rep and measures joint angles, depth, knee tracking, heel contact and tempo, and grades each check pass / warn / fail.
-4. **Claude** turns the measurements into short coaching notes. The numbers always come from the rules; Claude only explains them. Without an API key a rule-based summary is used.
+- **Catalogue.** `web/src/content/` holds the steps. Drawings are generated from joint angles (`web/src/components/Figure.tsx`).
+- **Video analysis runs in the browser.** MediaPipe Pose finds the body in 15 frames per second, and `web/src/analysis/deadlift.ts` applies the rules. The video does not leave the device.
+- **AI comment (optional).** The browser sends only the measurements to `POST /api/coaching`, and Claude explains them. Without `ANTHROPIC_API_KEY` the site works and hides the comment.
 
-Uploaded videos are deleted as soon as they are analyzed; only the report is stored.
+| Deadlift check | Passes when |
+|---|---|
+| Starting position | knee angle 75–150° and torso lean ≤ 78° at liftoff |
+| Hips and shoulders rise together | torso tips ≤ 8° further forward after liftoff |
+| Bar close to the body | hands ≤ 15% of leg length in front of mid-foot |
+| Full lockout | hip angle ≥ 168° and knee angle ≥ 165° |
+| No leaning back | backward lean ≤ 10° |
+| Controlled lowering | ≥ 0.7 s |
 
-### Squat checks
-
-| Check | View | Rule |
-|---|---|---|
-| Depth | side, front | hip reaches knee level |
-| Chest up | side | torso lean ≤ 50° from vertical (warn ≤ 60°) |
-| Heels stay down | side | heel rise ≤ 3% of leg length |
-| Full lockout | side | knee angle ≥ 160° at the top |
-| Knees track over toes | front | knee width ≥ 90% of foot width at the bottom |
-| Even weight | front | hip drift ≤ 15% of hip width |
-| Controlled descent | both | lowering takes ≥ 0.7 s |
-
-Thresholds live in `backend/app/analysis/squat.py` (`RULES`) and are starting points to tune with real footage.
+The thresholds (`RULES`) are starting points that have **not been checked on real footage**. Back rounding is not judged, because the pose model has no spine points.
 
 ## Run it
 
-### Backend
-
 ```bash
-cd backend
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt        # on Linux also: apt install libegl1 libgles2
-export ANTHROPIC_API_KEY=...           # optional
-uvicorn app.main:app_factory --factory --host 0.0.0.0 --port 8000
-python -m pytest                       # tests use synthetic keypoints, no video needed
+cd web && npm install && npm run dev      # http://localhost:5173
+npm test                                  # analysis rules, synthetic movement
+
+# In the repository root, for the AI comment
+pip install -r server/requirements-dev.txt
+export ANTHROPIC_API_KEY=...              # optional
+uvicorn server.app:app_factory --factory --port 8000
+python -m pytest server
 ```
 
-The pose model (~9 MB) is downloaded on first use. Data (SQLite by default; set `DATABASE_URL` for Postgres) goes in `backend/data/`.
+`docker build -t perfectmove .` builds one image with the site and the API, meant for Cloud Run.
 
-API: `GET /exercises`, `POST /analyses` (multipart `video`, `exercise`), `GET /analyses/{id}`.
+**Do not deploy publicly with `ANTHROPIC_API_KEY` set yet.** There are no accounts or per-user limits, so anyone could run up the API bill.
 
-### Mobile
+## Earlier version
 
-```bash
-cd mobile
-npm install
-EXPO_PUBLIC_API_URL=http://<your-computer-LAN-IP>:8000 npx expo start
-```
-
-Open it in Expo Go on your phone.
-
-## Adding an exercise
-
-Write an `analyze_<exercise>(PoseSequence) -> ExerciseReport` function and register it in `backend/app/analysis/registry.py`. The app picks it up from `GET /exercises`.
-
-## Not done yet
-
-- Calibration against real footage (the squat thresholds are untested on video of people).
-- Auth, S3 video storage, and a history screen.
-- On-device pose detection (the video is uploaded for now).
+`backend/` is the earlier server-side squat analysis. The website does not use it. It stays until the squat rules are moved to `web/`.
