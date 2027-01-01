@@ -31,7 +31,7 @@ The thresholds (`RULES`) were tuned on subjects S01–S05 of the [MyDeadlift dat
 | Rounded back | 17 | 17, because the torso was almost horizontal, not because rounding was seen |
 
 - The bar check raised no alarm on the 17 correct lifts it graded.
-- 4 of the 191 videos were rejected. In the one inspected frame by frame for each error type, the model had followed a bystander.
+- 4 of the 191 videos were rejected. In the two inspected by eye, the model had followed a bystander.
 - The lean-back limit was set after seeing S06, so its result there is not independent.
 - The dataset has no examples of a drifting bar, hips rising first, a short lockout, leaning back or a dropped bar. Those checks are only known not to raise many false alarms.
 
