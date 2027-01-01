@@ -31,6 +31,10 @@ export const ui = {
   loadingModel: { pl: "Przygotowuję analizę…", en: "Getting ready…" },
   analyzing: { pl: "Analizuję nagranie", en: "Analyzing the recording" },
   result: { pl: "Wynik", en: "Result" },
+  notVisible: {
+    pl: "Na nagraniu nie widać wystarczająco tej części ruchu. Często zasłania ją talerz sztangi.",
+    en: "The recording does not show this part of the lift well enough. A plate often hides it.",
+  },
   reps: { pl: "Powtórzenia", en: "Reps" },
   liftoff: { pl: "Start", en: "Liftoff" },
   lockout: { pl: "Wyprost", en: "Lockout" },
@@ -54,12 +58,12 @@ export const errors: Record<AnalysisErrorCode, Text> = {
     en: "Your whole body is not visible for most of the recording. Move the phone back and film again.",
   },
   not_side_view: {
-    pl: "Martwy ciąg oceniamy z boku. Ustaw telefon tak, aby widział Twój profil.",
-    en: "We check the deadlift from the side. Place the phone so it sees your profile.",
+    pl: "Martwy ciąg oceniamy z boku. Ustaw telefon tak, aby widział Twój profil, a w tle nie było innych osób.",
+    en: "We check the deadlift from the side. Place the phone so it sees your profile, with nobody else in the background.",
   },
   no_reps: {
-    pl: "Nie znaleziono pełnego powtórzenia. Nagranie powinno pokazać ruch od podłogi do wyprostu.",
-    en: "No full rep was found. The recording should show the lift from the floor to lockout.",
+    pl: "Nie znaleziono pełnego powtórzenia. Nagranie powinno pokazać ruch od podłogi do wyprostu, a w tle nie powinno być innych osób.",
+    en: "No full rep was found. The recording should show the lift from the floor to lockout, with nobody else in the background.",
   },
   unreadable_video: {
     pl: "Przeglądarka nie może odczytać tego pliku. Spróbuj nagrania w formacie MP4.",
@@ -120,8 +124,8 @@ export const checkText: Record<CheckId, CheckText> = {
     title: both("Sztanga blisko ciała", "Bar close to the body"),
     detail: (v) =>
       both(
-        `Dłonie wysunęły się przed środek stopy najwyżej o ${percent(v)}% długości nogi.`,
-        `Your hands moved at most ${percent(v)}% of leg length in front of mid-foot.`,
+        `Przez większość ruchu w górę dłonie były przed środkiem stopy o ${percent(v)}% długości nogi.`,
+        `For most of the pull your hands were ${percent(v)}% of leg length in front of mid-foot.`,
       ),
     tip: () =>
       both(

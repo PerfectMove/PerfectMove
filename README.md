@@ -11,14 +11,29 @@ Polish and English. The first exercise is the **deadlift**.
 
 | Deadlift check | Passes when |
 |---|---|
-| Starting position | knee angle 75–150° and torso lean ≤ 78° at liftoff |
+| Starting position | knee angle 75–150° and torso lean ≤ 85° at liftoff |
 | Hips and shoulders rise together | torso tips ≤ 8° further forward after liftoff |
-| Bar close to the body | hands ≤ 15% of leg length in front of mid-foot |
-| Full lockout | hip angle ≥ 168° and knee angle ≥ 165° |
-| No leaning back | backward lean ≤ 10° |
-| Controlled lowering | ≥ 0.7 s |
+| Bar close to the body | hands ≤ 25% of leg length in front of mid-foot for most of the pull |
+| Full lockout | hip angle ≥ 160° and knee angle ≥ 155° |
+| No leaning back | backward lean ≤ 15° |
+| Controlled lowering | ≥ 0.45 s |
 
-The thresholds (`RULES`) are starting points that have **not been checked on real footage**. Back rounding is not judged, because the pose model has no spine points.
+Back rounding is not judged, because the pose model has no spine points. Checks are skipped when a plate hides the legs at the start.
+
+### Checked on real recordings
+
+The thresholds (`RULES`) were tuned on subjects S01–S05 of the [MyDeadlift dataset](https://data.mendeley.com/datasets/w5prmmxyt9/1) (191 single-rep side-view videos of 7 men, CC BY 4.0). Results for S06 and S07:
+
+| Label | Videos | Starting position flagged |
+|---|---|---|
+| Correct | 19 | 2 (2 more not graded) |
+| Knees beyond toes | 20 | 19 |
+| Rounded back | 17 | 17, because the torso was almost horizontal, not because rounding was seen |
+
+- The bar check raised no alarm on the 17 correct lifts it graded.
+- 4 of the 191 videos were rejected. In the one inspected frame by frame for each error type, the model had followed a bystander.
+- The lean-back limit was set after seeing S06, so its result there is not independent.
+- The dataset has no examples of a drifting bar, hips rising first, a short lockout, leaning back or a dropped bar. Those checks are only known not to raise many false alarms.
 
 ## Run it
 

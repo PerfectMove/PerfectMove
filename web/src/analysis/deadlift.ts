@@ -1,7 +1,7 @@
 /**
  * Rule-based conventional deadlift analysis from a side view.
  *
- * Thresholds are starting points and have not been validated on real footage.
+ * Thresholds were tuned on five people from the MyDeadlift dataset (README, "Checked on real recordings").
  * Pose landmarks contain no spine points, so back rounding is not judged.
  */
 import type { Point } from "../skeleton";
@@ -16,14 +16,16 @@ export const RULES = {
   low: 0.78,
   high: 0.93,
   minVisibility: 0.5,
-  trunkAtStart: { pass: 78, warn: 88 },
+  /** Visible segment length at liftoff relative to standing; outside this the joints were guessed. */
+  segmentLength: { min: 0.6, max: 1.4 },
+  trunkAtStart: { pass: 85, warn: 92 },
   kneeAtStart: { min: 75, max: 150 },
   hipsFirst: { pass: 8, warn: 15 },
-  barOffset: { pass: 0.15, warn: 0.25 },
-  lockoutHip: { pass: 168, warn: 158 },
-  lockoutKnee: { pass: 165, warn: 155 },
-  leanBack: { pass: 10, warn: 18 },
-  lowering: 0.7,
+  barOffset: { pass: 0.25, warn: 0.35 },
+  lockoutHip: { pass: 160, warn: 145 },
+  lockoutKnee: { pass: 155, warn: 140 },
+  leanBack: { pass: 15, warn: 22 },
+  lowering: 0.45,
 };
 
 const JOINTS = ["shoulder", "wrist", "hip", "knee", "ankle", "heel", "toe"] as const;
@@ -174,12 +176,30 @@ export function analyzeDeadlift(frames: Frame[]): Report {
   };
 
   const range = (values: number[], from: number, to: number) => values.slice(from, to + 1);
+  const length = (a: Joint, b: Joint, i: number) =>
+    Math.hypot(tracks[a][i].x - tracks[b][i].x, tracks[a][i].y - tracks[b][i].y);
+  const jointVisibility = (joint: Joint, i: number) =>
+    mean(range(frames.map((f) => f.landmarks?.[landmarkIndex(side, joint)].visibility ?? 0), Math.max(0, i - 1), i + 1));
+
+  /** Full-size plates often cover the lower legs at the start, and then the model guesses where they are. */
+  const legsVisible = ({ liftoff, lockout, topEnd }: RepIndex) =>
+    (["knee", "ankle"] as const).every((j) => jointVisibility(j, liftoff) >= RULES.minVisibility) &&
+    ([["ankle", "knee"], ["knee", "hip"]] as const).every(([a, b]) => {
+      const standingLength = percentile(
+        Array.from({ length: topEnd - lockout + 1 }, (_, k) => length(a, b, lockout + k)),
+        0.5,
+      );
+      const ratio = length(a, b, liftoff) / standingLength;
+      return ratio >= RULES.segmentLength.min && ratio <= RULES.segmentLength.max;
+    });
   const wristVisible = visibility(landmarkIndex(side, "wrist")) >= RULES.minVisibility;
 
   const checks: Check[] = [
     grade(
       "start_hips",
-      ({ liftoff }) => {
+      (rep) => {
+        if (!legsVisible(rep)) return null;
+        const { liftoff } = rep;
         const k = knee[liftoff];
         const kneeOk = k >= RULES.kneeAtStart.min && k <= RULES.kneeAtStart.max;
         return { value: k, status: worst(kneeOk ? "pass" : "warn", atMost(trunk[liftoff], RULES.trunkAtStart)) };
@@ -187,16 +207,19 @@ export function analyzeDeadlift(frames: Frame[]): Report {
     ),
     grade(
       "hips_first",
-      ({ liftoff, lockout }) => {
+      (rep) => {
+        if (!legsVisible(rep)) return null;
+        const { liftoff, lockout } = rep;
         const value = Math.max(...range(trunk, liftoff, lockout)) - trunk[liftoff];
         return { value, status: atMost(value, RULES.hipsFirst) };
       },
     ),
     grade(
       "bar_path",
-      ({ liftoff, lockout }) => {
-        if (!wristVisible) return null;
-        const value = Math.max(...range(barForward, liftoff, lockout));
+      (rep) => {
+        if (!wristVisible || !legsVisible(rep)) return null;
+        // The median ignores single frames where a passing plate confuses the model.
+        const value = percentile(range(barForward, rep.liftoff, rep.lockout), 0.5);
         return { value, status: atMost(value, RULES.barOffset) };
       },
     ),
@@ -229,7 +252,7 @@ export function analyzeDeadlift(frames: Frame[]): Report {
   const graded = checks.filter((c) => c.status !== "skipped");
   return {
     exercise: "deadlift",
-    rulesVersion: 1,
+    rulesVersion: 2,
     score: Math.round((100 * graded.reduce((sum, c) => sum + credit[c.status], 0)) / graded.length),
     reps: reps.map(
       (r, i): Rep => ({

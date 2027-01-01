@@ -97,17 +97,17 @@ describe("analyzeDeadlift", () => {
   });
 
   it("flags an unfinished lockout", () => {
-    const s = statuses(record({ top: { shin: 4, knee: 160, trunk: 20 } }));
+    const s = statuses(record({ top: { shin: 4, knee: 150, trunk: 25 } }));
     expect(s.lockout).not.toBe("pass");
     expect(s.hips_first).toBe("pass");
   });
 
   it("flags leaning back at the top", () => {
-    expect(statuses(record({ top: { ...STANDING, trunk: -20, reach: 0.1 } })).lean_back).toBe("fail");
+    expect(statuses(record({ top: { ...STANDING, trunk: -28, reach: 0.1 } })).lean_back).toBe("fail");
   });
 
   it("flags a bar that drifts forward", () => {
-    const s = statuses(record({ via: { shin: 4, knee: 125, trunk: 50, reach: 0.15 } }));
+    const s = statuses(record({ start: { ...DEADLIFT_START, reach: 0.12 }, top: { ...STANDING, reach: 0.2 } }));
     expect(s.bar_path).not.toBe("pass");
   });
 
@@ -116,7 +116,7 @@ describe("analyzeDeadlift", () => {
   });
 
   it("flags a dropped bar", () => {
-    expect(statuses(record({ lowerSeconds: 0.35 })).lowering).toBe("warn");
+    expect(statuses(record({ lowerSeconds: 0.25 })).lowering).toBe("warn");
   });
 
   it("does not grade lowering when the recording ends at the top", () => {
@@ -128,6 +128,17 @@ describe("analyzeDeadlift", () => {
     const frames = record();
     for (const f of frames) for (const i of [LM.leftWrist, LM.rightWrist]) f.landmarks![i].visibility = 0.2;
     expect(statuses(frames).bar_path).toBe("skipped");
+  });
+
+  it("does not grade what a plate hides at the start", () => {
+    const frames = record();
+    for (const f of frames) {
+      const l = f.landmarks!;
+      if (l[LM.leftWrist].y > 700) for (const i of [LM.leftAnkle, LM.rightAnkle]) l[i].visibility = 0.2;
+    }
+    const s = statuses(frames);
+    expect([s.start_hips, s.hips_first, s.bar_path]).toEqual(["skipped", "skipped", "skipped"]);
+    expect(s.lockout).toBe("pass");
   });
 
   it("survives short gaps in detection", () => {

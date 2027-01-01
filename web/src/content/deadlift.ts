@@ -104,6 +104,7 @@ export const deadlift: Exercise = {
   filmingTips: [
     { pl: "Ustaw telefon nieruchomo z boku, na wysokości bioder, 2–3 metry od siebie.", en: "Place the phone still, side-on, at hip height, 2–3 metres away." },
     { pl: "W kadrze ma być cała sylwetka, od stóp po głowę, i tylko jedna osoba.", en: "Keep your whole body in frame, feet to head, with only one person visible." },
+    { pl: "Duże talerze zasłaniają nogi. Jeśli możesz, ustaw telefon trochę z przodu, by było widać kolana i kostki.", en: "Large plates hide your legs. If you can, move the phone slightly to the front so your knees and ankles are visible." },
     { pl: "Nagraj jedną serię, do 60 sekund, od podłogi do wyprostu.", en: "Film one set, up to 60 seconds, from the floor to lockout." },
     { pl: "Zadbaj o dobre światło i ubranie, które nie zasłania kolan i bioder.", en: "Use good light and clothes that do not hide your knees and hips." },
   ],

@@ -88,6 +88,7 @@ function Results({ report, seek, coaching }: { report: Report; seek: (time: numb
                 </span>
               </div>
               {c.value !== undefined && <p className="text-muted">{t(text.detail(c.value))}</p>}
+              {c.status === "skipped" && <p className="text-muted">{t(ui.notVisible)}</p>}
               {c.reps.length > 0 && c.value !== undefined && (
                 <>
                   <p className="mt-1">{t(text.tip(c.value))}</p>
